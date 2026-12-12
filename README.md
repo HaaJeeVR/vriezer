@@ -40,10 +40,10 @@ iPhone (index.html, GitHub Pages)  ⇄  Apps Script Web app (Code.gs)  ⇄  Goog
 | `update` | `id`, `item` | alleen de meegestuurde velden overschrijven (wijzigscherm stuurt alleen wat veranderd is; een ander aantal gaat als `adjust`) |
 | `delete` | `id` | verwijderen |
 
-Een item met `aantal <= 0` wordt verwijderd. De server gebruikt `LockService` en schrijft na elke batch het hele tabblad opnieuw weg. Dat is prima bij een paar honderd regels.
+Een item met `aantal <= 0` wordt verwijderd. Een leeg (onbekend) aantal blijft staan; `adjust` met een negatieve delta haalt het weg, een positieve laat het onbekend. De server gebruikt `LockService` en schrijft na elke batch het hele tabblad opnieuw weg. Dat is prima bij een paar honderd regels.
 
 ### Datamodel (kolommen in de Sheet)
-`id`, `naam`, `aantal`, `categorie` (`mp` of `ing`), `lade` (1–5 of leeg; 1 = bovenste, 5 = onderste), `datum` (ingevroren op, `yyyy-mm-dd` als tekst), `gewijzigd` (ms-timestamp), `personen` (portiegrootte 1–8 of leeg).
+`id`, `naam`, `aantal` (leeg = onbekend, bijv. een open pak), `categorie` (`mp` of `ing`), `lade` (1–6 of leeg; 1 = bovenste, 6 = onderste), `datum` (ingevroren op, `yyyy-mm-dd` als tekst; leeg = onbekend), `gewijzigd` (ms-timestamp), `personen` (portiegrootte 1–8 of leeg).
 
 Tabblad `Log`: `tijd`, `wie`, `actie` (`erin`, `eruit`, `verwijderd`, `gewijzigd`), `naam`, `aantal`, `id`, `undo`. De app haalt de laatste 300 regels op met `?log=1`; een actie die ongedaan is gemaakt valt in de app weg tegen de undo-regel.
 
@@ -54,6 +54,8 @@ Back-up: `installeerBackup()` één keer uitvoeren in de Apps Script-editor. Daa
   - Aantal vooraan of achteraan: `3x bolognese`, `3 bolognese`, `bolognese 3x`
   - Lade: `lade 2`, `l2`, `bovenste lade` of `onderste lade`
   - Portie: `2p`, `2 pers` of `voor 2`
+  - Aantal onbekend: `? bladerdeeg` (badge toont `?`; naar links vegen = op)
+  - Datum: `19-02-2026` of `2026-02-19` zet de invriesdatum; `geen datum` laat hem leeg. Zonder datum wordt het vandaag.
   - Soort afdwingen: `mp` / `meal prep` of `ing` / `ingrediënt`; anders neemt de app de soort over van een bekende naam, en anders raadt hij met `MP_WORDS` (soep, curry, bolognese, …)
   - Tijdens het typen verschijnen suggesties uit namen die in de vriezer zitten of ooit zijn ingevoerd (`vz_names`). Tik erop om de naam over te nemen.
   - Eenheden worden weggefilterd: `2 zakken spinazie` → Spinazie ×2

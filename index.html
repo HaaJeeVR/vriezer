@@ -212,12 +212,12 @@ try { LINK = JSON.parse(localStorage.getItem("vz_link") || "null") } catch(e) {}
 const API_URL = LINK ? LINK.url : "";
 const API_KEY = LINK ? LINK.key : "";
 const DEMO = !API_URL;
-const LADES = [1,2,3,4,5];
+const LADES = [1,2,3,4,5,6];
 const MP_WORDS = ["bolognese","soep","curry","chili","stoof","stamppot","lasagne","nasi","bami","pasta","saus","ragout","rendang","dahl","dal ","risotto","ovenschotel","gehaktballen","maaltijd","restje","rest ","goulash","hachee","tajine","wraps","quiche","pannenkoek"];
 const UNITS = /^(zakjes?|zakken|zak|bakjes?|bakken|bak|porties?|pakjes?|pakken|pak|dozen|doos|stuks?|potjes?|potten|pot|bekers?|blokjes?)\s+/i;
 
-/* Lade 1 zit bovenin, lade 5 onderin. */
-const LADE_POS = {1:"bovenste", 2:"2e van boven", 3:"midden", 4:"2e van onder", 5:"onderste"};
+/* Lade 1 zit bovenin, lade 6 onderin. */
+const LADE_POS = {1:"bovenste", 2:"2e van boven", 3:"3e van boven", 4:"3e van onder", 5:"2e van onder", 6:"onderste"};
 function miniFreezer(l){
   const s = document.createElement("span"); s.className = "mini"; s.setAttribute("aria-hidden","true");
   LADES.forEach(x => { const i = document.createElement("i"); if (x === l) i.className = "on"; s.append(i) });
@@ -253,7 +253,7 @@ function demoItems(){
     {id:uid(),naam:"Spinazie",aantal:2,categorie:"ing",lade:3,datum:d(20)},
     {id:uid(),naam:"Gehakt 500g",aantal:1,categorie:"ing",lade:4,datum:d(5)},
     {id:uid(),naam:"Brood",aantal:1,categorie:"ing",lade:1,datum:d(9)},
-    {id:uid(),naam:"Diepvriesdoperwten",aantal:1,categorie:"ing",lade:5,datum:d(200)}
+    {id:uid(),naam:"Diepvriesdoperwten",aantal:1,categorie:"ing",lade:6,datum:d(200)}
   ];
 }
 
@@ -268,23 +268,26 @@ function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1) }
 function parseLine(s){
   let t = " " + s.trim().replace(/^[-•*·]\s*/,"") + " ";
   if (!t.trim()) return null;
-  let lade = null, cat = null, n = 1, personen = null;
-  t = t.replace(/\s(?:lade|l)\s*([1-5])(?=\s)/i, (_,d) => { lade = +d; return " " });
-  t = t.replace(/\s(?:(boven|onder)ste\s+lade|lade\s+(boven|onder)(?:ste|in|aan)?)(?=\s)/i, (_,a,b) => { lade = (a||b).toLowerCase() === "boven" ? 1 : 5; return " " });
+  let lade = null, cat = null, n = 1, personen = null, datum;
+  t = t.replace(/\s(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})(?=\s)/, (_,d,m,y) => { datum = y + "-" + m.padStart(2,"0") + "-" + d.padStart(2,"0"); return " " });
+  t = t.replace(/\s(\d{4})-(\d{2})-(\d{2})(?=\s)/, (_,y,m,d) => { datum = y + "-" + m + "-" + d; return " " });
+  t = t.replace(/\s(?:geen|zonder) datum(?=\s)/i, () => { datum = null; return " " });
+  t = t.replace(/\s(?:lade|l)\s*([1-6])(?=\s)/i, (_,d) => { lade = +d; return " " });
+  t = t.replace(/\s(?:(boven|onder)ste\s+lade|lade\s+(boven|onder)(?:ste|in|aan)?)(?=\s)/i, (_,a,b) => { lade = (a||b).toLowerCase() === "boven" ? 1 : 6; return " " });
   t = t.replace(/\s(?:voor\s+)?([1-8])\s*(?:p|pers|persoon|personen)\.?(?=\s)/i, (_,d) => { personen = +d; return " " });
   t = t.replace(/\svoor\s+([1-8])(?=\s)/i, (_,d) => { personen = +d; return " " });
   t = t.replace(/\s(meal ?prep|mp)(?=\s)/i, () => { cat = "mp"; return " " });
   t = t.replace(/\s(ingredi[eë]nt(en)?|ing)(?=\s)/i, () => { cat = "ing"; return " " });
   t = t.trim();
-  let m = t.match(/^(\d+)\s*[x×]?\s+(.+)$/i);
-  if (m) { n = +m[1]; t = m[2] }
+  let m = t.match(/^(\d+|\?)\s*[x×]?\s+(.+)$/i);
+  if (m) { n = m[1] === "?" ? null : +m[1]; t = m[2] }
   else { m = t.match(/^(.+?)\s+[x×]?\s*(\d+)\s*[x×]?$/i); if (m) { t = m[1]; n = +m[2] } }
   t = t.replace(UNITS, "").replace(/\s{2,}/g," ").replace(/^[\s:,.-]+|[\s:,.-]+$/g,"").trim();
-  if (!t || n < 1) return null;
+  if (!t || (n !== null && n < 1)) return null;
   const known = allNames()[t.toLowerCase()];
   if (!cat && known) cat = known.categorie;
   if (!cat) { const low = " " + t.toLowerCase() + " "; cat = MP_WORDS.some(w => low.includes(w)) ? "mp" : "ing" }
-  return { naam: known ? known.naam : cap(t), aantal: Math.min(n, 99), categorie: cat, lade, personen };
+  return { naam: known ? known.naam : cap(t), aantal: n === null ? null : Math.min(n, 99), categorie: cat, lade, personen, datum };
 }
 function parseAll(text){ return text.split(/[\n,;]+/).map(parseLine).filter(Boolean) }
 
@@ -292,7 +295,7 @@ function renderPreview(){
   const p = $("preview"); p.textContent = "";
   parseAll($("q").value).forEach(it => {
     const s = document.createElement("span"); s.className = "pv";
-    s.textContent = it.aantal + "× " + it.naam + " · " + (it.categorie==="mp"?"meal prep":"ingrediënt") + (it.lade ? " · lade "+it.lade+" ("+LADE_POS[it.lade]+")" : "") + (it.personen ? " · "+it.personen+" pers" : "");
+    s.textContent = (it.aantal === null ? "?" : it.aantal) + "× " + it.naam + " · " + (it.categorie==="mp"?"meal prep":"ingrediënt") + (it.lade ? " · lade "+it.lade+" ("+LADE_POS[it.lade]+")" : "") + (it.personen ? " · "+it.personen+" pers" : "") + (it.datum ? " · " + it.datum.split("-").reverse().join("-") : it.datum === null ? " · geen datum" : "");
     p.append(s);
   });
   renderSugg();
@@ -319,7 +322,7 @@ function renderSugg(){
     b.onmousedown = e => e.preventDefault(); // toetsenbord blijft open
     b.onclick = () => {
       const lead = seg.text.match(/^\s*/)[0];
-      const line = lead + (p.aantal > 1 ? p.aantal + "x " : "") + h.naam + (p.lade ? " lade " + p.lade : "") + (p.personen ? " " + p.personen + "p" : "");
+      const line = lead + (p.aantal === null ? "? " : p.aantal > 1 ? p.aantal + "x " : "") + h.naam + (p.lade ? " lade " + p.lade : "") + (p.personen ? " " + p.personen + "p" : "") + (p.datum ? " " + p.datum.split("-").reverse().join("-") : p.datum === null ? " geen datum" : "");
       $("q").value = $("q").value.slice(0, seg.start) + line; autoGrow(); renderPreview(); $("q").focus();
     };
     box.append(b);
@@ -332,12 +335,14 @@ function addFromInput(){
   const undo = [];
   parsed.forEach(p => {
     rememberName(p.naam, p.categorie);
-    const match = items.find(x => x.naam.toLowerCase() === p.naam.toLowerCase() && (x.lade||null) === (p.lade||null) && (x.personen||null) === (p.personen||null) && days(x.datum) <= 7);
-    if (match) { commit({op:"adjust", id:match.id, delta:p.aantal}); undo.push({op:"adjust", id:match.id, delta:-p.aantal, undo:true}) }
-    else { const it = {id:uid(), ...p, datum:today()}; commit({op:"add", item:it}); undo.push({op:"delete", id:it.id, undo:true}) }
+    const datum = p.datum === undefined ? today() : p.datum;
+    const match = datum && items.find(x => x.naam.toLowerCase() === p.naam.toLowerCase() && (x.lade||null) === (p.lade||null) && (x.personen||null) === (p.personen||null)
+      && (p.datum ? x.datum === p.datum : x.datum && days(x.datum) <= 7));
+    if (match && p.aantal !== null) { commit({op:"adjust", id:match.id, delta:p.aantal}); undo.push({op:"adjust", id:match.id, delta:-p.aantal, undo:true}) }
+    else { const it = {id:uid(), ...p, datum}; commit({op:"add", item:it}); undo.push({op:"delete", id:it.id, undo:true}) }
   });
   $("q").value = ""; autoGrow(); renderPreview(); $("q").blur();
-  const total = parsed.reduce((a,b)=>a+b.aantal,0);
+  const total = parsed.reduce((a,b)=>a+(b.aantal||1),0);
   toast(total + (total===1?" item":" items") + " toegevoegd", () => undo.forEach(commit));
 }
 
@@ -346,10 +351,13 @@ function applyLocal(o){
   const it = items.find(x => x.id === o.id || (o.item && x.id === o.item.id));
   if (o.op === "add" && !it) items.push({...o.item});
   else if (o.op === "update" && it) Object.assign(it, o.item);
-  else if (o.op === "adjust" && it) it.aantal += o.delta;
+  else if (o.op === "adjust" && it) { if (it.aantal === null || it.aantal === "") { if (o.delta < 0) it.aantal = 0 } else it.aantal += o.delta }
   else if (o.op === "delete") items = items.filter(x => x.id !== o.id);
-  items = items.filter(x => x.aantal > 0);
+  items = items.filter(x => x.aantal === null || x.aantal === "" || x.aantal > 0);
 }
+/* Onbekend aantal (leeg) telt in totalen als 1. */
+function cnt(x){ return x.aantal === null || x.aantal === "" ? 1 : x.aantal }
+function unknown(x){ return x.aantal === null || x.aantal === "" }
 /* Logregel zoals de server die ook maakt: {t, wie, actie, naam, aantal, id, undo} */
 function logEntry(o, before){
   const it = before || o.item; if (!it) return null;
@@ -414,7 +422,7 @@ function renderFilters(){
   const f = $("filters"); f.textContent = "";
   const opts = view === "soort"
     ? [["all","Alles"],["mp","Meal prep"],["ing","Ingrediënten"]]
-    : [["all","Alle lades"], ...LADES.map(l => [String(l), l === 1 ? "1 boven" : l === 5 ? "5 onder" : "Lade "+l])];
+    : [["all","Alle lades"], ...LADES.map(l => [String(l), l === 1 ? "1 boven" : l === 6 ? "6 onder" : "Lade "+l])];
   if (!opts.some(o => o[0] === filter)) filter = "all";
   opts.forEach(([v,l]) => {
     const b = document.createElement("button"); b.className = "chip" + (filter===v?" on":""); b.textContent = l;
@@ -425,7 +433,7 @@ function renderFilters(){
 function render(){
   renderFilters();
   document.querySelectorAll("#view button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
-  const total = items.reduce((a,b) => a + b.aantal, 0);
+  const total = items.reduce((a,b) => a + cnt(b), 0);
   $("count").textContent = total ? total + " stuks" : "";
   const L = $("list"); L.textContent = "";
   const q = query.toLowerCase();
@@ -446,10 +454,10 @@ function render(){
 
   groups.forEach(([title, arr, l]) => {
     if (!arr.length) return;
-    arr.sort((a,b) => days(b.datum) - days(a.datum) || a.naam.localeCompare(b.naam));
+    arr.sort((a,b) => (!!a.datum - !!b.datum) || days(b.datum) - days(a.datum) || a.naam.localeCompare(b.naam));
     const h = document.createElement("div"); h.className = "sec";
     const t1 = document.createElement("span"); if (l) t1.append(miniFreezer(l)); t1.append(title);
-    const t2 = document.createElement("span"); t2.textContent = arr.reduce((a,b)=>a+b.aantal,0);
+    const t2 = document.createElement("span"); t2.textContent = arr.reduce((a,b)=>a+cnt(b),0);
     h.append(t1, t2); L.append(h);
     const g = document.createElement("div"); g.className = "group";
     arr.forEach(it => g.append(rowEl(it)));
@@ -470,10 +478,10 @@ function rowEl(it){
     else meta.append("Geen lade · ");
   } else meta.append((it.categorie === "mp" ? "Meal prep" : "Ingrediënt") + " · ");
   if (it.personen) meta.append(it.personen + " pers · ");
-  const age = document.createElement("span"); age.className = "age" + (d > 180 ? " vold" : d > 90 ? " old" : ""); age.textContent = ageText(d);
+  const age = document.createElement("span"); age.className = "age" + (d > 180 ? " vold" : d > 90 ? " old" : ""); age.textContent = it.datum ? ageText(d) : "datum onbekend";
   meta.append(age);
   nm.append(b, meta);
-  const badge = document.createElement("div"); badge.className = "badge"; badge.textContent = it.aantal;
+  const badge = document.createElement("div"); badge.className = "badge"; badge.textContent = unknown(it) ? "?" : it.aantal;
   row.append(nm, badge); wrap.append(row);
   swipe(wrap, row, it);
   return wrap;
@@ -508,6 +516,9 @@ function swipe(wrap, row, it){
     if (dx < -w*0.28) {
       row.style.transform = "translateX(-100%)";
       setTimeout(() => minusOne(it), 180);
+    } else if (dx > w*0.28 && unknown(it)) {
+      row.style.transform = "translateX(0)";
+      toast("Aantal onbekend. Tik om het in te vullen.");
     } else if (dx > w*0.28) {
       row.style.transform = "translateX(0)";
       commit({op:"adjust", id:it.id, delta:1});
@@ -520,7 +531,7 @@ function swipe(wrap, row, it){
 
 function minusOne(it){
   const snapshot = {...it};
-  if (it.aantal <= 1) {
+  if (unknown(it) || it.aantal <= 1) {
     commit({op:"delete", id:it.id, why:"op"});
     toast(it.naam + " is op", () => commit({op:"add", item:snapshot, undo:true}));
   } else {
@@ -553,20 +564,20 @@ function openEdit(it){
   $("ov").classList.add("on"); $("sheet").classList.add("on");
 }
 function fillEdit(){
-  $("eCount").textContent = draft.aantal;
+  $("eCount").textContent = unknown(draft) ? "?" : draft.aantal;
   document.querySelectorAll("#eCat .opt").forEach(b => b.classList.toggle("on", b.dataset.v === draft.categorie));
   document.querySelectorAll("#eLade .dr").forEach(b => b.classList.toggle("on", +b.dataset.v === (draft.lade||0)));
   document.querySelectorAll("#eLade small").forEach(m => {
-    const l = +m.dataset.l, n = items.filter(x => x.lade === l && x.id !== draft.id).reduce((a,b)=>a+b.aantal,0);
+    const l = +m.dataset.l, n = items.filter(x => x.lade === l && x.id !== draft.id).reduce((a,b)=>a+cnt(b),0);
     m.textContent = LADE_POS[l] + (n ? " · " + n + " erin" : " · leeg");
   });
   document.querySelectorAll("#ePers .opt").forEach(b => b.classList.toggle("on", +b.dataset.v === (draft.personen||0)));
   $("eDate").value = draft.datum || "";
-  const d = days(draft.datum); $("eAgo").textContent = d === 0 ? "vandaag" : d + (d===1?" dag":" dagen");
+  const d = days(draft.datum); $("eAgo").textContent = !draft.datum ? "onbekend" : d === 0 ? "vandaag" : d + (d===1?" dag":" dagen");
 }
 function closeEdit(){ editing = null; $("ov").classList.remove("on"); $("sheet").classList.remove("on"); render() }
-$("eMin").onclick = () => { if (draft.aantal > 1) { draft.aantal--; fillEdit() } };
-$("ePlus").onclick = () => { draft.aantal++; fillEdit() };
+$("eMin").onclick = () => { if (!unknown(draft) && draft.aantal > 1) { draft.aantal--; fillEdit() } };
+$("ePlus").onclick = () => { draft.aantal = unknown(draft) ? 1 : draft.aantal + 1; fillEdit() };
 $("eCat").onclick = e => { const v = e.target.dataset.v; if (v) { draft.categorie = v; fillEdit() } };
 $("eLade").onclick = e => { const b = e.target.closest(".dr"); if (b) { draft.lade = +b.dataset.v || null; fillEdit() } };
 $("ePers").onclick = e => { const v = e.target.dataset.v; if (v !== undefined) { draft.personen = +v || null; fillEdit() } };
@@ -582,7 +593,9 @@ $("save").onclick = () => {
   ["naam","categorie","lade","datum","personen"].forEach(k => {
     if ((before[k]||null) !== (draft[k]||null)) { upd[k] = draft[k] || null; back[k] = before[k] || null }
   });
-  const delta = draft.aantal - before.aantal;
+  /* Was het aantal onbekend en vul je het nu in, dan gaat het als vaste waarde mee. */
+  if (unknown(before) && !unknown(draft)) { upd.aantal = draft.aantal; back.aantal = null }
+  const delta = unknown(before) || unknown(draft) ? 0 : draft.aantal - before.aantal;
   const did = [];
   if (Object.keys(upd).length) { commit({op:"update", id, item:upd}); did.push(() => commit({op:"update", id, item:back, undo:true})) }
   if (delta) { commit({op:"adjust", id, delta}); did.push(() => commit({op:"adjust", id, delta:-delta, undo:true})) }
