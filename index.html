@@ -27,6 +27,7 @@
   --ok:#5fcf94;--ok-bg:#16342a;--chip:#262b31;--shadow:none;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 body{padding:calc(var(--safe-t) + 8px) 16px calc(var(--safe-b) + 90px);max-width:560px;margin:0 auto;overscroll-behavior-y:contain}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -99,6 +100,42 @@ input{font:inherit;color:var(--text)}
 .ago{font-size:14px;color:var(--sub);white-space:nowrap}
 .small{font-size:13px;padding:6px 10px;border-radius:8px;background:var(--chip)}
 .del{width:100%;padding:14px;border-radius:14px;background:var(--card);color:var(--danger);font-weight:500;margin-top:4px}
+/* Lades: mini-vriezer en lade-kiezer */
+.mini{display:inline-flex;flex-direction:column;gap:1.5px;width:11px;vertical-align:0;margin-right:5px}
+.mini i{display:block;height:2px;border-radius:1px;background:var(--sub);opacity:.3}
+.mini i.on{background:var(--accent);opacity:1}
+.sec>span:first-child{display:inline-flex;align-items:center}
+.sec .mini{width:12px;margin-right:6px;vertical-align:0}
+.freezer{display:flex;flex-direction:column;gap:5px;background:var(--chip);border-radius:12px;padding:6px}
+.freezer .dr{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;border-radius:8px;background:var(--card);font-size:15px;text-align:left}
+.freezer .dr small{color:var(--sub);font-size:13px}
+.freezer .dr.on{background:var(--accent);color:#fff;font-weight:600}
+.freezer .dr.on small{color:#fff;opacity:.85}
+.freezer .dr.none{background:transparent;justify-content:center;color:var(--sub)}
+.freezer .dr.none.on{background:var(--accent);color:#fff}
+/* Suggesties */
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 2px 0;align-items:center}
+.sugg:empty{display:none}
+.sugg em{font-style:normal;font-size:13px;color:var(--sub)}
+.sg{font-size:14px;padding:7px 12px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);border:.5px solid var(--line)}
+/* Meldingen */
+.bar{font-size:14px;border-radius:12px;padding:10px 12px;margin:0 0 10px;display:flex;gap:10px;align-items:center}
+.bar span{flex:1}
+.bar button{font-weight:600;text-decoration:underline;white-space:nowrap}
+.bar.err{background:var(--danger-bg);color:var(--danger)}
+.bar.info{background:var(--accent-bg);color:var(--accent)}
+.bar .who{display:flex;gap:6px}
+.bar .who button{text-decoration:none;background:var(--accent);color:#fff;border-radius:8px;padding:6px 14px}
+/* Geschiedenis */
+.log-day{font-size:13px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;margin:16px 4px 6px}
+.log-row{display:flex;gap:10px;padding:10px 14px;font-size:15px;align-items:baseline}
+.log-row+.log-row{border-top:.5px solid var(--line)}
+.log-row span{flex:1}
+.log-row time{font-size:13px;color:var(--sub)}
+.log-row .in{color:var(--ok)}.log-row .out{color:var(--danger)}
+.top5{display:flex;flex-wrap:wrap;gap:6px}
+.top5 span{font-size:14px;padding:5px 11px;border-radius:999px;background:var(--chip)}
+.muted{font-size:14px;color:var(--sub);text-align:center;padding:20px}
 </style>
 </head>
 <body>
@@ -111,10 +148,14 @@ input{font:inherit;color:var(--text)}
   <button id="linkSave" class="small" style="margin-top:8px">Koppel</button>
 </div>
 
+<div id="syncBar" class="bar err" hidden><span id="syncMsg"></span><button id="syncRetry">Opnieuw</button></div>
+<div id="whoBar" class="bar info" hidden><span>Wie gebruikt deze telefoon?</span><div class="who"><button data-w="HJ">HJ</button><button data-w="Dian">Dian</button></div></div>
+
 <div class="top">
   <h1>Vriezer</h1>
   <span class="count" id="count"></span>
   <span class="sync" id="sync" title="Synchronisatie"></span>
+  <button class="iconbtn" id="logBtn" aria-label="Geschiedenis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
   <button class="iconbtn" id="searchBtn" aria-label="Zoeken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
 </div>
 
@@ -122,6 +163,7 @@ input{font:inherit;color:var(--text)}
   <textarea id="q" rows="1" placeholder="3x bolognese lade 2" enterkeyhint="done" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
   <button class="addbtn" id="add" aria-label="Toevoegen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
+<div class="sugg" id="sugg"></div>
 <div class="preview" id="preview"></div>
 
 <div class="search" id="searchWrap"><input id="search" type="search" placeholder="Zoek in de vriezer" autocomplete="off"></div>
@@ -146,10 +188,20 @@ input{font:inherit;color:var(--text)}
     <div class="stepper"><button id="eMin" aria-label="Minder">−</button><output id="eCount">1</output><button id="ePlus" aria-label="Meer">+</button></div></div>
   <div class="field"><label>Soort</label>
     <div class="opts" id="eCat"><button class="opt" data-v="mp">Meal prep</button><button class="opt" data-v="ing">Ingrediënt</button></div></div>
-  <div class="field"><label>Lade</label><div class="opts" id="eLade"></div></div>
+  <div class="field"><label>Portie</label>
+    <div class="opts" id="ePers"><button class="opt" data-v="0">–</button><button class="opt" data-v="1">1 pers</button><button class="opt" data-v="2">2 pers</button><button class="opt" data-v="3">3</button><button class="opt" data-v="4">4</button></div></div>
+  <div class="field"><label>Lade</label><div class="freezer" id="eLade"></div></div>
   <div class="field"><label for="eDate">Ingevroren op</label>
     <div class="daterow"><input type="date" id="eDate"><span class="ago" id="eAgo"></span><button class="small" id="eToday">Vandaag</button></div></div>
   <button class="del" id="eDel">Verwijder uit vriezer</button>
+</div>
+
+<div class="sheet" id="logSheet" role="dialog" aria-modal="true" aria-label="Geschiedenis">
+  <div class="grab"></div>
+  <div class="sh-top"><b style="font-size:17px">Geschiedenis</b><button class="save" id="logClose">Klaar</button></div>
+  <div class="field" id="topField" hidden><label>Meest gegeten, laatste 90 dagen</label><div class="top5" id="top5"></div></div>
+  <div id="logList"></div>
+  <p class="hint" id="whoNote"></p>
 </div>
 
 <script>
@@ -164,6 +216,14 @@ const LADES = [1,2,3,4,5];
 const MP_WORDS = ["bolognese","soep","curry","chili","stoof","stamppot","lasagne","nasi","bami","pasta","saus","ragout","rendang","dahl","dal ","risotto","ovenschotel","gehaktballen","maaltijd","restje","rest ","goulash","hachee","tajine","wraps","quiche","pannenkoek"];
 const UNITS = /^(zakjes?|zakken|zak|bakjes?|bakken|bak|porties?|pakjes?|pakken|pak|dozen|doos|stuks?|potjes?|potten|pot|bekers?|blokjes?)\s+/i;
 
+/* Lade 1 zit bovenin, lade 5 onderin. */
+const LADE_POS = {1:"bovenste", 2:"2e van boven", 3:"midden", 4:"2e van onder", 5:"onderste"};
+function miniFreezer(l){
+  const s = document.createElement("span"); s.className = "mini"; s.setAttribute("aria-hidden","true");
+  LADES.forEach(x => { const i = document.createElement("i"); if (x === l) i.className = "on"; s.append(i) });
+  return s;
+}
+
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d }catch(e){ return d } },
@@ -174,6 +234,12 @@ let items = store.get(DEMO ? "vz_demo" : "vz_items", null);
 let queue = DEMO ? [] : store.get("vz_queue", []);
 let view = store.get("vz_view", "soort");
 let filter = "all", query = "";
+let wie = store.get("vz_wie", "");
+let log = DEMO ? store.get("vz_demo_log", []) : [];
+/* Namen die ooit zijn ingevoerd, voor suggesties en om de soort te onthouden: {lowercase: {naam, categorie}} */
+let names = store.get("vz_names", {});
+function rememberName(naam, categorie){ names[naam.toLowerCase()] = {naam, categorie}; store.set("vz_names", names) }
+function allNames(){ const m = {...names}; items.forEach(x => { m[x.naam.toLowerCase()] = {naam:x.naam, categorie:x.categorie} }); return m }
 
 if (items === null) {
   items = DEMO ? demoItems() : [];
@@ -181,7 +247,7 @@ if (items === null) {
 function demoItems(){
   const d = n => iso(new Date(Date.now() - n*864e5));
   return [
-    {id:uid(),naam:"Bolognese",aantal:3,categorie:"mp",lade:2,datum:d(12)},
+    {id:uid(),naam:"Bolognese",aantal:3,categorie:"mp",lade:2,datum:d(12),personen:2},
     {id:uid(),naam:"Pompoensoep",aantal:2,categorie:"mp",lade:1,datum:d(40)},
     {id:uid(),naam:"Kipcurry",aantal:1,categorie:"mp",lade:2,datum:d(110)},
     {id:uid(),naam:"Spinazie",aantal:2,categorie:"ing",lade:3,datum:d(20)},
@@ -202,8 +268,11 @@ function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1) }
 function parseLine(s){
   let t = " " + s.trim().replace(/^[-•*·]\s*/,"") + " ";
   if (!t.trim()) return null;
-  let lade = null, cat = null, n = 1;
+  let lade = null, cat = null, n = 1, personen = null;
   t = t.replace(/\s(?:lade|l)\s*([1-5])(?=\s)/i, (_,d) => { lade = +d; return " " });
+  t = t.replace(/\s(?:(boven|onder)ste\s+lade|lade\s+(boven|onder)(?:ste|in|aan)?)(?=\s)/i, (_,a,b) => { lade = (a||b).toLowerCase() === "boven" ? 1 : 5; return " " });
+  t = t.replace(/\s(?:voor\s+)?([1-8])\s*(?:p|pers|persoon|personen)\.?(?=\s)/i, (_,d) => { personen = +d; return " " });
+  t = t.replace(/\svoor\s+([1-8])(?=\s)/i, (_,d) => { personen = +d; return " " });
   t = t.replace(/\s(meal ?prep|mp)(?=\s)/i, () => { cat = "mp"; return " " });
   t = t.replace(/\s(ingredi[eë]nt(en)?|ing)(?=\s)/i, () => { cat = "ing"; return " " });
   t = t.trim();
@@ -212,8 +281,10 @@ function parseLine(s){
   else { m = t.match(/^(.+?)\s+[x×]?\s*(\d+)\s*[x×]?$/i); if (m) { t = m[1]; n = +m[2] } }
   t = t.replace(UNITS, "").replace(/\s{2,}/g," ").replace(/^[\s:,.-]+|[\s:,.-]+$/g,"").trim();
   if (!t || n < 1) return null;
+  const known = allNames()[t.toLowerCase()];
+  if (!cat && known) cat = known.categorie;
   if (!cat) { const low = " " + t.toLowerCase() + " "; cat = MP_WORDS.some(w => low.includes(w)) ? "mp" : "ing" }
-  return { naam: cap(t), aantal: Math.min(n, 99), categorie: cat, lade };
+  return { naam: known ? known.naam : cap(t), aantal: Math.min(n, 99), categorie: cat, lade, personen };
 }
 function parseAll(text){ return text.split(/[\n,;]+/).map(parseLine).filter(Boolean) }
 
@@ -221,8 +292,37 @@ function renderPreview(){
   const p = $("preview"); p.textContent = "";
   parseAll($("q").value).forEach(it => {
     const s = document.createElement("span"); s.className = "pv";
-    s.textContent = it.aantal + "× " + it.naam + " · " + (it.categorie==="mp"?"meal prep":"ingrediënt") + (it.lade ? " · lade "+it.lade : "");
+    s.textContent = it.aantal + "× " + it.naam + " · " + (it.categorie==="mp"?"meal prep":"ingrediënt") + (it.lade ? " · lade "+it.lade+" ("+LADE_POS[it.lade]+")" : "") + (it.personen ? " · "+it.personen+" pers" : "");
     p.append(s);
+  });
+  renderSugg();
+}
+
+/* Suggesties voor de regel waar je nu aan typt, op basis van namen die al bekend zijn. */
+function currentSegment(){
+  const v = $("q").value, i = Math.max(v.lastIndexOf("\n"), v.lastIndexOf(","), v.lastIndexOf(";"));
+  return { start: i + 1, text: v.slice(i + 1) };
+}
+function renderSugg(){
+  const box = $("sugg"); box.textContent = "";
+  const seg = currentSegment(), p = parseLine(seg.text);
+  if (!p || p.naam.length < 2) return;
+  const q = p.naam.toLowerCase();
+  const hits = Object.values(allNames())
+    .filter(x => x.naam.toLowerCase() !== q && x.naam.toLowerCase().includes(q))
+    .sort((a,b) => (b.naam.toLowerCase().startsWith(q) - a.naam.toLowerCase().startsWith(q)) || a.naam.localeCompare(b.naam))
+    .slice(0, 4);
+  if (!hits.length) return;
+  const em = document.createElement("em"); em.textContent = "Bedoel je"; box.append(em);
+  hits.forEach(h => {
+    const b = document.createElement("button"); b.className = "sg"; b.textContent = h.naam;
+    b.onmousedown = e => e.preventDefault(); // toetsenbord blijft open
+    b.onclick = () => {
+      const lead = seg.text.match(/^\s*/)[0];
+      const line = lead + (p.aantal > 1 ? p.aantal + "x " : "") + h.naam + (p.lade ? " lade " + p.lade : "") + (p.personen ? " " + p.personen + "p" : "");
+      $("q").value = $("q").value.slice(0, seg.start) + line; autoGrow(); renderPreview(); $("q").focus();
+    };
+    box.append(b);
   });
 }
 
@@ -231,9 +331,10 @@ function addFromInput(){
   if (!parsed.length) { $("q").focus(); return }
   const undo = [];
   parsed.forEach(p => {
-    const match = items.find(x => x.naam.toLowerCase() === p.naam.toLowerCase() && (x.lade||null) === (p.lade||null) && days(x.datum) <= 7);
-    if (match) { commit({op:"adjust", id:match.id, delta:p.aantal}); undo.push({op:"adjust", id:match.id, delta:-p.aantal}) }
-    else { const it = {id:uid(), ...p, datum:today()}; commit({op:"add", item:it}); undo.push({op:"delete", id:it.id}) }
+    rememberName(p.naam, p.categorie);
+    const match = items.find(x => x.naam.toLowerCase() === p.naam.toLowerCase() && (x.lade||null) === (p.lade||null) && (x.personen||null) === (p.personen||null) && days(x.datum) <= 7);
+    if (match) { commit({op:"adjust", id:match.id, delta:p.aantal}); undo.push({op:"adjust", id:match.id, delta:-p.aantal, undo:true}) }
+    else { const it = {id:uid(), ...p, datum:today()}; commit({op:"add", item:it}); undo.push({op:"delete", id:it.id, undo:true}) }
   });
   $("q").value = ""; autoGrow(); renderPreview(); $("q").blur();
   const total = parsed.reduce((a,b)=>a+b.aantal,0);
@@ -249,36 +350,63 @@ function applyLocal(o){
   else if (o.op === "delete") items = items.filter(x => x.id !== o.id);
   items = items.filter(x => x.aantal > 0);
 }
+/* Logregel zoals de server die ook maakt: {t, wie, actie, naam, aantal, id, undo} */
+function logEntry(o, before){
+  const it = before || o.item; if (!it) return null;
+  let actie, aantal;
+  if (o.op === "add") { actie = "erin"; aantal = o.item.aantal }
+  else if (o.op === "adjust") { actie = o.delta > 0 ? "erin" : "eruit"; aantal = Math.abs(o.delta) }
+  else if (o.op === "delete") { actie = o.why === "op" ? "eruit" : "verwijderd"; aantal = it.aantal }
+  else if (o.op === "update") { actie = "gewijzigd"; aantal = "" }
+  else return null;
+  return { t:o.t, wie:o.wie || "", actie, naam:it.naam, aantal, id:it.id, undo:!!o.undo };
+}
 function commit(o){
+  o.t = Date.now(); if (wie) o.wie = wie;
+  const before = items.find(x => x.id === (o.id || (o.item && o.item.id)));
+  const entry = logEntry(o, before && {...before});
   applyLocal(o);
   store.set(DEMO ? "vz_demo" : "vz_items", items);
-  if (!DEMO) { queue.push(o); store.set("vz_queue", queue); flush() }
+  if (DEMO) { if (entry) { log.push(entry); log = log.slice(-500); store.set("vz_demo_log", log) } }
+  else { queue.push(o); store.set("vz_queue", queue); flush() }
   render();
 }
 
-let inflight = false;
-function setSync(s){ $("sync").className = "sync" + (s ? " "+s : "") }
-async function flush(){
+let inflight = false, fails = 0, lastErr = "";
+function setSync(s){ $("sync").className = "sync" + (s ? " "+s : ""); renderSyncBar() }
+function renderSyncBar(){
+  const n = queue.length, bar = $("syncBar");
+  let msg = "";
+  if (lastErr === "key") msg = "De koppeling werkt niet meer: het geheime woord klopt niet. Koppel opnieuw.";
+  else if (fails && !navigator.onLine) msg = n ? "Geen internet. " + n + (n===1?" wijziging wordt":" wijzigingen worden") + " verstuurd zodra je weer online bent." : "Geen internet. Je ziet de laatst bekende stand.";
+  else if (fails >= 2 || (fails && n)) msg = "Synchroniseren lukt niet." + (n ? " " + n + (n===1?" wijziging wacht":" wijzigingen wachten") + "." : " Je ziet misschien niet de nieuwste stand.");
+  bar.hidden = !msg; $("syncMsg").textContent = msg;
+  $("syncRetry").textContent = lastErr === "key" ? "Koppelen" : "Opnieuw";
+  bar.className = "bar " + (lastErr !== "key" && !navigator.onLine ? "info" : "err");
+}
+async function flush(wantLog){
   if (DEMO || inflight) return;
   inflight = true; setSync("busy");
   const sending = queue.slice();
   try{
     let data;
     if (sending.length) {
-      const r = await fetch(API_URL, {method:"POST", body:JSON.stringify({key:API_KEY, ops:sending})});
+      const r = await fetch(API_URL, {method:"POST", body:JSON.stringify({key:API_KEY, wie, ops:sending})});
       data = await r.json();
     } else {
-      const r = await fetch(API_URL + "?key=" + encodeURIComponent(API_KEY));
+      const r = await fetch(API_URL + "?key=" + encodeURIComponent(API_KEY) + (wantLog ? "&log=1" : ""));
       data = await r.json();
     }
     if (data.error) throw new Error(data.error);
     queue = queue.slice(sending.length); store.set("vz_queue", queue);
     items = data.items; queue.forEach(applyLocal); store.set("vz_items", items);
+    if (data.log) { log = data.log; logLoaded = true }
+    fails = 0; lastErr = "";
     setSync(queue.length ? "busy" : "");
     if (!editing) render();
-  }catch(e){ setSync("err") }
+  }catch(e){ fails++; lastErr = e.message === "key" ? "key" : "net"; setSync("err") }
   inflight = false;
-  if (queue.length && $("sync").className.indexOf("err") < 0) flush();
+  if (queue.length && !fails) flush();
 }
 
 /* ---------- Weergave ---------- */
@@ -286,7 +414,7 @@ function renderFilters(){
   const f = $("filters"); f.textContent = "";
   const opts = view === "soort"
     ? [["all","Alles"],["mp","Meal prep"],["ing","Ingrediënten"]]
-    : [["all","Alle lades"], ...LADES.map(l => [String(l), "Lade "+l])];
+    : [["all","Alle lades"], ...LADES.map(l => [String(l), l === 1 ? "1 boven" : l === 5 ? "5 onder" : "Lade "+l])];
   if (!opts.some(o => o[0] === filter)) filter = "all";
   opts.forEach(([v,l]) => {
     const b = document.createElement("button"); b.className = "chip" + (filter===v?" on":""); b.textContent = l;
@@ -314,13 +442,13 @@ function render(){
 
   const groups = view === "soort"
     ? [["Meal prep", list.filter(x=>x.categorie==="mp")], ["Ingrediënten", list.filter(x=>x.categorie!=="mp")]]
-    : [...LADES.map(l => ["Lade "+l, list.filter(x=>x.lade===l)]), ["Zonder lade", list.filter(x=>!x.lade)]];
+    : [...LADES.map(l => ["Lade "+l+" · "+LADE_POS[l], list.filter(x=>x.lade===l), l]), ["Zonder lade", list.filter(x=>!x.lade)]];
 
-  groups.forEach(([title, arr]) => {
+  groups.forEach(([title, arr, l]) => {
     if (!arr.length) return;
     arr.sort((a,b) => days(b.datum) - days(a.datum) || a.naam.localeCompare(b.naam));
     const h = document.createElement("div"); h.className = "sec";
-    const t1 = document.createElement("span"); t1.textContent = title;
+    const t1 = document.createElement("span"); if (l) t1.append(miniFreezer(l)); t1.append(title);
     const t2 = document.createElement("span"); t2.textContent = arr.reduce((a,b)=>a+b.aantal,0);
     h.append(t1, t2); L.append(h);
     const g = document.createElement("div"); g.className = "group";
@@ -337,8 +465,11 @@ function rowEl(it){
   const b = document.createElement("b"); b.textContent = it.naam;
   const meta = document.createElement("div"); meta.className = "meta";
   const d = days(it.datum);
-  const where = view === "soort" ? (it.lade ? "Lade " + it.lade : "Geen lade") : (it.categorie === "mp" ? "Meal prep" : "Ingrediënt");
-  meta.append(where + " · ");
+  if (view === "soort") {
+    if (it.lade) { meta.append(miniFreezer(it.lade), "Lade " + it.lade + " (" + LADE_POS[it.lade] + ") · ") }
+    else meta.append("Geen lade · ");
+  } else meta.append((it.categorie === "mp" ? "Meal prep" : "Ingrediënt") + " · ");
+  if (it.personen) meta.append(it.personen + " pers · ");
   const age = document.createElement("span"); age.className = "age" + (d > 180 ? " vold" : d > 90 ? " old" : ""); age.textContent = ageText(d);
   meta.append(age);
   nm.append(b, meta);
@@ -380,7 +511,7 @@ function swipe(wrap, row, it){
     } else if (dx > w*0.28) {
       row.style.transform = "translateX(0)";
       commit({op:"adjust", id:it.id, delta:1});
-      toast(it.naam + " +1", () => commit({op:"adjust", id:it.id, delta:-1}));
+      toast(it.naam + " +1", () => commit({op:"adjust", id:it.id, delta:-1, undo:true}));
     } else row.style.transform = "translateX(0)";
   };
   row.addEventListener("pointerup", end);
@@ -390,11 +521,11 @@ function swipe(wrap, row, it){
 function minusOne(it){
   const snapshot = {...it};
   if (it.aantal <= 1) {
-    commit({op:"delete", id:it.id});
-    toast(it.naam + " is op", () => commit({op:"add", item:snapshot}));
+    commit({op:"delete", id:it.id, why:"op"});
+    toast(it.naam + " is op", () => commit({op:"add", item:snapshot, undo:true}));
   } else {
     commit({op:"adjust", id:it.id, delta:-1});
-    toast(it.naam + " −1 (nog " + (snapshot.aantal-1) + ")", () => commit({op:"adjust", id:it.id, delta:1}));
+    toast(it.naam + " −1 (nog " + (snapshot.aantal-1) + ")", () => commit({op:"adjust", id:it.id, delta:1, undo:true}));
   }
 }
 
@@ -411,7 +542,9 @@ $("toastUndo").onclick = () => { if (undoFn) undoFn(); undoFn = null; $("toast")
 /* ---------- Wijzigen ---------- */
 let editing = null, draft = null;
 LADES.concat([0]).forEach(l => {
-  const b = document.createElement("button"); b.className = "opt"; b.dataset.v = l; b.textContent = l || "Geen";
+  const b = document.createElement("button"); b.className = "dr" + (l ? "" : " none"); b.dataset.v = l;
+  if (l) { const s = document.createElement("span"); s.textContent = "Lade " + l; const m = document.createElement("small"); m.dataset.l = l; b.append(s, m) }
+  else b.textContent = "Geen lade";
   $("eLade").append(b);
 });
 function openEdit(it){
@@ -422,7 +555,12 @@ function openEdit(it){
 function fillEdit(){
   $("eCount").textContent = draft.aantal;
   document.querySelectorAll("#eCat .opt").forEach(b => b.classList.toggle("on", b.dataset.v === draft.categorie));
-  document.querySelectorAll("#eLade .opt").forEach(b => b.classList.toggle("on", +b.dataset.v === (draft.lade||0)));
+  document.querySelectorAll("#eLade .dr").forEach(b => b.classList.toggle("on", +b.dataset.v === (draft.lade||0)));
+  document.querySelectorAll("#eLade small").forEach(m => {
+    const l = +m.dataset.l, n = items.filter(x => x.lade === l && x.id !== draft.id).reduce((a,b)=>a+b.aantal,0);
+    m.textContent = LADE_POS[l] + (n ? " · " + n + " erin" : " · leeg");
+  });
+  document.querySelectorAll("#ePers .opt").forEach(b => b.classList.toggle("on", +b.dataset.v === (draft.personen||0)));
   $("eDate").value = draft.datum || "";
   const d = days(draft.datum); $("eAgo").textContent = d === 0 ? "vandaag" : d + (d===1?" dag":" dagen");
 }
@@ -430,25 +568,32 @@ function closeEdit(){ editing = null; $("ov").classList.remove("on"); $("sheet")
 $("eMin").onclick = () => { if (draft.aantal > 1) { draft.aantal--; fillEdit() } };
 $("ePlus").onclick = () => { draft.aantal++; fillEdit() };
 $("eCat").onclick = e => { const v = e.target.dataset.v; if (v) { draft.categorie = v; fillEdit() } };
-$("eLade").onclick = e => { const v = e.target.dataset.v; if (v !== undefined) { draft.lade = +v || null; fillEdit() } };
+$("eLade").onclick = e => { const b = e.target.closest(".dr"); if (b) { draft.lade = +b.dataset.v || null; fillEdit() } };
+$("ePers").onclick = e => { const v = e.target.dataset.v; if (v !== undefined) { draft.personen = +v || null; fillEdit() } };
 $("eDate").onchange = () => { if ($("eDate").value) { draft.datum = $("eDate").value; fillEdit() } };
 $("eToday").onclick = () => { draft.datum = today(); fillEdit() };
 $("cancel").onclick = closeEdit; $("ov").onclick = closeEdit;
 $("save").onclick = () => {
   draft.naam = cap($("eName").value.trim()) || editing.naam;
-  const before = {...editing};
-  const changed = ["naam","aantal","categorie","lade","datum"].some(k => (before[k]||null) !== (draft[k]||null));
-  if (changed) {
-    const id = editing.id, upd = {naam:draft.naam, aantal:draft.aantal, categorie:draft.categorie, lade:draft.lade, datum:draft.datum};
-    commit({op:"update", id, item:upd});
-    toast("Gewijzigd", () => commit({op:"update", id, item:{naam:before.naam, aantal:before.aantal, categorie:before.categorie, lade:before.lade, datum:before.datum}}));
-  }
+  const before = {...editing}, id = editing.id;
+  /* Alleen wat echt veranderd is gaat naar de server, en het aantal als verschil (+/−).
+     Zo overschrijf je niet wat de ander intussen heeft weggeveegd. */
+  const upd = {}, back = {};
+  ["naam","categorie","lade","datum","personen"].forEach(k => {
+    if ((before[k]||null) !== (draft[k]||null)) { upd[k] = draft[k] || null; back[k] = before[k] || null }
+  });
+  const delta = draft.aantal - before.aantal;
+  const did = [];
+  if (Object.keys(upd).length) { commit({op:"update", id, item:upd}); did.push(() => commit({op:"update", id, item:back, undo:true})) }
+  if (delta) { commit({op:"adjust", id, delta}); did.push(() => commit({op:"adjust", id, delta:-delta, undo:true})) }
+  if (Object.keys(upd).length) rememberName(draft.naam, draft.categorie);
+  if (did.length) toast("Gewijzigd", () => did.forEach(f => f()));
   closeEdit();
 };
 $("eDel").onclick = () => {
   const snap = {...editing};
   commit({op:"delete", id:snap.id}); closeEdit();
-  toast(snap.naam + " verwijderd", () => commit({op:"add", item:snap}));
+  toast(snap.naam + " verwijderd", () => commit({op:"add", item:snap, undo:true}));
 };
 
 /* ---------- Invoer & bediening ---------- */
@@ -475,6 +620,72 @@ $("linkSave").onclick = async () => {
     localStorage.setItem("vz_link", JSON.stringify({url, key})); location.reload();
   } catch(e) { $("linkErr").textContent = "Koppelen lukt niet. Klopt het geheime woord, en staat de Web app op Anyone?"; $("linkSave").textContent = "Koppel" }
 };
+/* ---------- Wie, syncmelding, geschiedenis ---------- */
+function renderWho(){ $("whoBar").hidden = DEMO || !!wie }
+document.querySelectorAll("#whoBar button").forEach(b => b.onclick = () => { wie = b.dataset.w; store.set("vz_wie", wie); renderWho() });
+$("syncRetry").onclick = () => { if (lastErr === "key") { $("linkBox").hidden = false; $("linkIn").focus() } else flush() };
+window.addEventListener("offline", renderSyncBar);
+
+let logLoaded = DEMO;
+const ACT = { erin:["in","erin gedaan"], eruit:["out","eruit gehaald"], verwijderd:["out","verwijderd"], gewijzigd:["","gewijzigd"] };
+function visibleLog(){
+  /* Een ongedaan gemaakte actie en het ongedaan maken zelf vallen tegen elkaar weg. */
+  const out = [];
+  log.slice().sort((a,b) => a.t - b.t).forEach(e => {
+    if (e.undo) { for (let i = out.length - 1; i >= 0; i--) if (out[i].id === e.id) { out.splice(i, 1); break } }
+    else out.push(e);
+  });
+  return out.reverse();
+}
+function dayLabel(t){
+  const d = new Date(t), n = days(iso(d));
+  if (n === 0) return "Vandaag"; if (n === 1) return "Gisteren";
+  return d.toLocaleDateString("nl-NL", {weekday:"short", day:"numeric", month:"short"});
+}
+function renderLog(){
+  const L = $("logList"); L.textContent = "";
+  const list = visibleLog();
+  const cut = Date.now() - 90*864e5, eaten = {};
+  list.forEach(e => { if (e.actie === "eruit" && e.t > cut) eaten[e.naam] = (eaten[e.naam]||0) + (+e.aantal||1) });
+  const top = Object.entries(eaten).sort((a,b) => b[1]-a[1]).slice(0, 5);
+  $("topField").hidden = !top.length; $("top5").textContent = "";
+  top.forEach(([n,c]) => { const s = document.createElement("span"); s.textContent = n + " ×" + c; $("top5").append(s) });
+  $("whoNote").textContent = DEMO ? "In demomodus staat de geschiedenis alleen op dit toestel." : wie ? "Deze telefoon is van " + wie + ". " : "";
+  if (!DEMO && wie) { const b = document.createElement("button"); b.textContent = "Wijzig"; b.style.cssText = "text-decoration:underline;font-size:13px;color:var(--sub)"; b.onclick = () => { wie = ""; store.set("vz_wie", ""); renderWho(); closeLog() }; $("whoNote").append(b) }
+  if (!logLoaded) { L.innerHTML = '<p class="muted">Laden…</p>'; return }
+  if (!list.length) { L.innerHTML = '<p class="muted">Nog geen geschiedenis. Alles wat erin of eruit gaat, komt hier te staan.</p>'; return }
+  let day = "", g = null;
+  list.slice(0, 200).forEach(e => {
+    const dl = dayLabel(e.t);
+    if (dl !== day) { day = dl; const h = document.createElement("div"); h.className = "log-day"; h.textContent = dl; L.append(h); g = document.createElement("div"); g.className = "group"; L.append(g) }
+    const r = document.createElement("div"); r.className = "log-row";
+    const s = document.createElement("span"), a = ACT[e.actie] || ["", e.actie];
+    if (e.wie) { const w = document.createElement("b"); w.textContent = e.wie + " "; w.style.fontWeight = "600"; s.append(w) }
+    const v = document.createElement("span"); v.className = a[0]; v.style.flex = "none";
+    v.textContent = (e.aantal ? e.aantal + "× " : "") + e.naam;
+    s.append(v, " " + a[1]);
+    const tm = document.createElement("time"); const d = new Date(e.t);
+    tm.textContent = String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+    r.append(s, tm); g.append(r);
+  });
+}
+async function openLog(){
+  $("ov").classList.add("on"); $("logSheet").classList.add("on"); $("logSheet").scrollTop = 0;
+  renderLog();
+  if (!DEMO) {
+    const had = logLoaded;
+    await flush(true);
+    if (!logLoaded) $("logList").innerHTML = had ? $("logList").innerHTML : '<p class="muted">Geschiedenis ophalen lukt niet. Is Code.gs al bijgewerkt en opnieuw gedeployd?</p>';
+    else renderLog();
+  }
+}
+function closeLog(){ $("logSheet").classList.remove("on"); if (!editing) $("ov").classList.remove("on") }
+$("logBtn").onclick = openLog; $("logClose").onclick = closeLog;
+$("ov").onclick = () => { if ($("logSheet").classList.contains("on")) closeLog(); else closeEdit() };
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+renderWho();
 render();
 if (!DEMO) {
   flush();
