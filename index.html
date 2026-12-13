@@ -154,6 +154,9 @@ input{font:inherit;color:var(--text)}
 .log-row .in{color:var(--ok)}.log-row .out{color:var(--danger)}
 .top5{display:flex;flex-wrap:wrap;gap:6px}
 .top5 button{font-size:14px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--chip)}
+.copy{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:18px 0 0;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--accent);font-size:16px;font-weight:500}
+.copy svg{width:18px;height:18px}
+.copy:active{transform:scale(.97)}
 .muted{font-size:14px;color:var(--sub);text-align:center;padding:20px}
 </style>
 </head>
@@ -195,6 +198,7 @@ input{font:inherit;color:var(--text)}
 
 <div id="list"></div>
 <p class="hint" id="hint">Veeg naar links om er één uit te halen, naar rechts voor één erbij. Tik om te wijzigen.</p>
+<button class="copy" id="copyBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>Kopieer de voorraad als tekst</button>
 
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo">Ongedaan maken</button></div>
 
@@ -492,9 +496,9 @@ function render(){
 
   if (!items.length) {
     L.innerHTML = '<div class="empty"><b>De vriezer is leeg</b>Typ hierboven wat erin gaat, bijvoorbeeld "2x pompoensoep lade 1".</div>';
-    $("hint").hidden = true; return;
+    $("hint").hidden = true; $("copyBtn").hidden = true; return;
   }
-  $("hint").hidden = false;
+  $("hint").hidden = false; $("copyBtn").hidden = false;
   if (!list.length) { L.innerHTML = '<div class="empty">Niks gevonden.</div>'; return }
 
   const groups = view === "soort"
@@ -596,6 +600,36 @@ function minusOne(it){
     toast(it.naam + " −1 (nog " + (snapshot.aantal-1) + ")", () => commit({op:"adjust", id:it.id, delta:1, undo:true}));
   }
 }
+
+/* ---------- Voorraad kopiëren ----------
+   Platte tekst om in een chat te plakken (bijv. om een gerecht te bedenken). Oudste eerst, zodat dat opvalt. */
+function inventoryText(){
+  const regel = x => {
+    const d = [];
+    d.push(unknown(x) ? "aantal onbekend" : x.aantal + "x");
+    if (x.personen) d.push("portie voor " + x.personen);
+    d.push(x.lade ? "lade " + x.lade + " (" + LADE_POS[x.lade] + ")" : "geen lade");
+    d.push(x.datum ? "ingevroren " + x.datum.split("-").reverse().join("-") + " (" + ageText(days(x.datum)) + ")" : "invriesdatum onbekend");
+    return "- " + x.naam + ": " + d.join(", ");
+  };
+  const sorteer = a => a.slice().sort((a,b) => (!!a.datum - !!b.datum) || days(b.datum) - days(a.datum) || a.naam.localeCompare(b.naam));
+  const out = ["Inhoud van onze vriezer op " + today().split("-").reverse().join("-") + ":"];
+  [["Meal prep (kant-en-klare maaltijden)", items.filter(x => x.categorie === "mp")], ["Ingrediënten", items.filter(x => x.categorie !== "mp")]]
+    .forEach(([kop, arr]) => { if (arr.length) out.push("", kop + ":", ...sorteer(arr).map(regel)) });
+  return out.join("\n");
+}
+async function copyInventory(){
+  const t = inventoryText();
+  try { await navigator.clipboard.writeText(t) }
+  catch(e) {
+    const ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;opacity:0";
+    document.body.append(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    const ok = document.execCommand("copy"); ta.remove();
+    if (!ok) { toast("Kopiëren lukt niet op dit toestel."); return }
+  }
+  toast("Voorraad gekopieerd. Plak hem in een chat.");
+}
+$("copyBtn").onclick = copyInventory;
 
 /* ---------- Toast ---------- */
 let toastTimer, undoFn, popId = null;

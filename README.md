@@ -64,6 +64,7 @@ Back-up: `installeerBackup()` één keer uitvoeren in de Apps Script-editor. Daa
 - **Tikken**: opent het wijzigscherm met naam, aantal, soort, portie, lade (als vriezer van boven naar onder, met hoeveel er al in elke lade zit) en invriesdatum ("Vandaag" of "Onbekend"), plus verwijderen. "Weet ik niet" zet het aantal op `?`. Portie 1–6 (een 7 of 8 uit de snelle invoer krijgt een eigen knop).
 - **Sheets**: de kop met Annuleer/Bewaar blijft bovenin staan; veeg de kop naar beneden om te sluiten.
 - **Weergave**: per soort of per lade, met filterchips (per lade compact `Alle`, `1`–`6`; lege lades lichter). Binnen een groep staat het oudste item bovenaan. Na 90 dagen kleurt een item oranje, na 180 dagen rood. Zoeken gaat via het vergrootglas. Elke lade toont een mini-vriezer met de positie gemarkeerd.
+- **Kopiëren**: onderaan de lijst kopieert een knop de hele voorraad als platte tekst (per soort, oudste eerst, met aantal, portie, lade en invriesdatum), om in een chat te plakken en er een gerecht mee te bedenken.
 - **Wie**: bij de eerste keer vraagt de app wie de telefoon gebruikt (HJ of Dian, `vz_wie`). Dat gaat mee in het logboek.
 - **Geschiedenis** (klokje): wat erin en eruit ging, per dag, met wie en hoe laat, plus de vijf meest gegeten dingen van de laatste 90 dagen. Tik erop om het gerecht in de snelle invoer te zetten.
 
