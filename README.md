@@ -50,7 +50,7 @@ Tabblad `Log`: `tijd`, `wie`, `actie` (`erin`, `eruit`, `verwijderd`, `gewijzigd
 Back-up: `installeerBackup()` één keer uitvoeren in de Apps Script-editor. Daarna maakt `backup()` elke nacht een verborgen tabblad `Backup jjjj-mm-dd`; de laatste 14 blijven bewaard.
 
 ## Gedrag in de app
-- **Snelle invoer**: één of meer regels, gescheiden door een enter, komma of puntkomma. Een live preview toont hoe de app ze leest.
+- **Snelle invoer**: één of meer regels, gescheiden door een enter, komma of puntkomma. Een komma tussen twee cijfers splitst niet (`gehakt 0,5 kg`). Een live preview toont hoe de app ze leest; tik op een pil om de soort te wisselen (de app zet dan `mp` of `ing` in de regel). De +-knop is vaag zolang er niets geldigs staat.
   - Aantal vooraan of achteraan: `3x bolognese`, `3 bolognese`, `bolognese 3x`
   - Lade: `lade 2`, `l2`, `bovenste lade` of `onderste lade`
   - Portie: `2p`, `2 pers` of `voor 2`
@@ -59,12 +59,14 @@ Back-up: `installeerBackup()` één keer uitvoeren in de Apps Script-editor. Daa
   - Soort afdwingen: `mp` / `meal prep` of `ing` / `ingrediënt`; anders neemt de app de soort over van een bekende naam, en anders raadt hij met `MP_WORDS` (soep, curry, bolognese, …)
   - Tijdens het typen verschijnen suggesties uit namen die in de vriezer zitten of ooit zijn ingevoerd (`vz_names`). Tik erop om de naam over te nemen.
   - Eenheden worden weggefilterd: `2 zakken spinazie` → Spinazie ×2
-- **Samenvoegen**: dezelfde naam in dezelfde lade met dezelfde portiegrootte, minder dan 7 dagen geleden ingevroren, wordt opgeteld. Anders komt er een nieuwe regel, zodat oudere porties zichtbaar blijven.
-- **Vegen**: naar links = −1 (bij 1 verdwijnt het item), naar rechts = +1. De drempel ligt op 28% van de breedte.
-- **Tikken**: opent het wijzigscherm met naam, aantal, soort, portie, lade (als vriezer van boven naar onder, met hoeveel er al in elke lade zit) en invriesdatum ("Vandaag" zet de datum op vandaag), plus verwijderen.
-- **Weergave**: per soort of per lade, met filterchips. Binnen een groep staat het oudste item bovenaan. Na 90 dagen kleurt een item oranje, na 180 dagen rood. Zoeken gaat via het vergrootglas. Elke lade toont een mini-vriezer met de positie gemarkeerd.
+- **Samenvoegen**: een item met onbekend aantal wordt nooit samengevoegd. Verder: dezelfde naam in dezelfde lade met dezelfde portiegrootte, minder dan 7 dagen geleden ingevroren, wordt opgeteld. Anders komt er een nieuwe regel, zodat oudere porties zichtbaar blijven.
+- **Vegen**: naar links = −1 (bij 1 of `?` verdwijnt het item en staat er "Op!"; bij meer veert de rij terug), naar rechts = +1. De drempel ligt op 28% van de breedte; het label groeit zodra je eroverheen bent.
+- **Tikken**: opent het wijzigscherm met naam, aantal, soort, portie, lade (als vriezer van boven naar onder, met hoeveel er al in elke lade zit) en invriesdatum ("Vandaag" of "Onbekend"), plus verwijderen. "Weet ik niet" zet het aantal op `?`. Portie 1–6 (een 7 of 8 uit de snelle invoer krijgt een eigen knop).
+- **Sheets**: de kop met Annuleer/Bewaar blijft bovenin staan; veeg de kop naar beneden om te sluiten.
+- **Weergave**: per soort of per lade, met filterchips (per lade compact `Alle`, `1`–`6`; lege lades lichter). Binnen een groep staat het oudste item bovenaan. Na 90 dagen kleurt een item oranje, na 180 dagen rood. Zoeken gaat via het vergrootglas. Elke lade toont een mini-vriezer met de positie gemarkeerd.
+- **Kopiëren**: onderaan de lijst kopieert een knop de hele voorraad als platte tekst (per soort, oudste eerst, met aantal, portie, lade en invriesdatum), om in een chat te plakken en er een gerecht mee te bedenken.
 - **Wie**: bij de eerste keer vraagt de app wie de telefoon gebruikt (HJ of Dian, `vz_wie`). Dat gaat mee in het logboek.
-- **Geschiedenis** (klokje): wat erin en eruit ging, per dag, met wie en hoe laat, plus de vijf meest gegeten dingen van de laatste 90 dagen.
+- **Geschiedenis** (klokje): wat erin en eruit ging, per dag, met wie en hoe laat, plus de vijf meest gegeten dingen van de laatste 90 dagen. Tik erop om het gerecht in de snelle invoer te zetten.
 
 ## Wijzigen
 - Houd `index.html` één zelfstandig bestand, zonder build-stap en zonder externe libraries.

@@ -1,7 +1,7 @@
 /* Service worker: zorgt dat de app ook zonder internet opent.
    Eigen bestanden komen eerst uit de cache en worden op de achtergrond ververst,
    dus een nieuwe versie zie je de keer daarna. Verzoeken naar Apps Script lopen er niet door. */
-const CACHE = "vriezer-v2";
+const CACHE = "vriezer-v3";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-180.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
