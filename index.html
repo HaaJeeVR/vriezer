@@ -17,13 +17,13 @@
 <style>
 :root{
   --bg:#f2f5f8;--card:#fff;--text:#14181c;--sub:#6b7680;--line:rgba(0,0,0,.08);
-  --accent:#2f7fd8;--accent-bg:#e3effb;--warn:#b86e00;--warn-bg:#fdf1dc;--danger:#d43c3c;--danger-bg:#fbe4e4;
-  --ok:#23915a;--ok-bg:#e0f3e8;--chip:#e7ecf1;--shadow:0 1px 2px rgba(0,0,0,.05);
+  --accent:#1f6f9a;--accent-bg:#e2eff5;--on-accent:#fff;--toast-accent:#8fd0e6;--warn:#b86e00;--warn-bg:#fdf1dc;--danger:#d43c3c;--danger-bg:#fbe4e4;
+  --ok:#23915a;--ok-bg:#e0f3e8;--chip:#e6ecf0;--shadow:0 1px 2px rgba(20,40,60,.05);
   --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#111416;--card:#1c2024;--text:#eef1f4;--sub:#94a0ab;--line:rgba(255,255,255,.08);
-  --accent:#6aaef5;--accent-bg:#1b2c40;--warn:#f0b354;--warn-bg:#3a2c14;--danger:#f07a7a;--danger-bg:#3e1c1c;
+  --accent:#7cc4dc;--accent-bg:#17303b;--on-accent:#0b1d26;--toast-accent:#1a5f85;--warn:#f0b354;--warn-bg:#3a2c14;--danger:#f07a7a;--danger-bg:#3e1c1c;
   --ok:#5fcf94;--ok-bg:#16342a;--chip:#262b31;--shadow:none;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -37,31 +37,38 @@ input{font:inherit;color:var(--text)}
 .sync{width:8px;height:8px;border-radius:50%;background:var(--ok);transition:background .3s}
 .sync.busy{background:var(--warn)}.sync.err{background:var(--danger)}
 .count{font-size:14px;color:var(--sub)}
-.iconbtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--chip)}
-.iconbtn svg{width:19px;height:19px}
-.quick{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:6px 6px 6px 14px;display:flex;align-items:center;gap:8px}
+.iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--chip)}
+.iconbtn svg{width:20px;height:20px}
+.quick{background:var(--card);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line);padding:6px 6px 6px 14px;display:flex;align-items:center;gap:8px}
 .quick textarea{flex:1;border:0;outline:0;background:transparent;font:inherit;color:var(--text);resize:none;padding:8px 0;height:40px;max-height:140px;line-height:1.4}
 .quick textarea::placeholder{color:var(--sub)}
-.addbtn{width:40px;height:40px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.addbtn{width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none;transition:opacity .2s,transform .12s}
+.addbtn.idle{opacity:.35}
 .addbtn svg{width:20px;height:20px}
 .preview{display:flex;flex-wrap:wrap;gap:6px;margin:8px 2px 0;min-height:0}
-.pv{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--accent-bg);color:var(--accent)}
+.pv{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--accent-bg);color:var(--accent);text-align:left}
+.pv u{text-decoration:underline dotted;text-underline-offset:3px}
 .search{display:none;margin-top:10px}
 .search.on{display:block}
 .search input{width:100%;border:0;outline:0;background:var(--chip);border-radius:11px;padding:9px 12px;font-size:16px}
 .seg{display:flex;background:var(--chip);border-radius:10px;padding:2px;margin:14px 0 4px}
 .seg button{flex:1;padding:7px 0;border-radius:8px;font-size:14px;color:var(--sub)}
 .seg button.on{background:var(--card);color:var(--text);font-weight:600;box-shadow:var(--shadow)}
-.filters{display:flex;gap:6px;margin:10px 0 0;overflow-x:auto;scrollbar-width:none}
+.filters{display:flex;gap:6px;margin:10px 0 0;padding:4px 0;overflow-x:auto;scrollbar-width:none}
 .filters::-webkit-scrollbar{display:none}
-.chip{font-size:14px;padding:6px 13px;border-radius:999px;background:var(--chip);white-space:nowrap;color:var(--sub)}
+.chip{position:relative;font-size:14px;min-height:36px;padding:0 14px;border-radius:999px;background:var(--chip);white-space:nowrap;color:var(--sub)}
+.chip::after{content:"";position:absolute;inset:-4px 0}
+.chip.dim{opacity:.5}
+.filters.lades .chip{flex:1;padding:0 6px;min-width:40px}
 .chip.on{background:var(--text);color:var(--bg)}
 .sec{font-size:13px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;margin:20px 4px 6px;display:flex;justify-content:space-between}
-.group{background:var(--card);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.group{background:var(--card);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
 .item{position:relative;overflow:hidden}
 .item+.item .row{border-top:.5px solid var(--line)}
 .under{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-weight:600;font-size:15px}
 .under .l{color:var(--ok)}.under .r{color:var(--danger)}
+.under span{transition:transform .15s}
+.item.go .under span{transform:scale(1.25)}
 .item.pos .under{background:var(--ok-bg)}.item.neg .under{background:var(--danger-bg)}
 .item.pos .under .r,.item.neg .under .l{visibility:hidden}
 .row{position:relative;background:var(--card);display:flex;align-items:center;gap:12px;padding:12px 14px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -71,19 +78,26 @@ input{font:inherit;color:var(--text)}
 .meta{font-size:13px;color:var(--sub);margin-top:1px}
 .age.old{color:var(--warn)}.age.vold{color:var(--danger)}
 .badge{min-width:34px;height:30px;border-radius:9px;background:var(--chip);display:grid;place-items:center;font-weight:600;font-size:16px;padding:0 8px}
+.badge.pop{animation:pop .35s ease-out}
+@keyframes pop{40%{transform:scale(1.25);background:var(--accent-bg);color:var(--accent)}}
+.chip:active,.opt:active,.dr:active,.sg:active,.pv:active,.iconbtn:active,.addbtn:active,.small:active,.del:active,.top5 button:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .empty{text-align:center;color:var(--sub);padding:48px 20px}
 .empty b{display:block;color:var(--text);font-size:18px;margin-bottom:6px}
 .hint{text-align:center;font-size:13px;color:var(--sub);margin:18px 0 0}
 .demo{font-size:13px;background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 12px;margin:0 0 10px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(var(--safe-b) + 16px);max-width:528px;margin:0 auto;background:var(--text);color:var(--bg);border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:12px;transform:translateY(150%);transition:transform .25s;z-index:20;font-size:15px}
 .toast.on{transform:none}
-.toast span{flex:1}.toast button{font-weight:600;color:var(--accent);filter:brightness(1.3)}
+.toast span{flex:1}.toast button{font-weight:600;color:var(--toast-accent);min-height:36px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
 .ov.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:18px 18px 0 0;padding:10px 16px calc(var(--safe-b) + 16px);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:31;max-height:92vh;overflow:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:18px 18px 0 0;padding:0 16px calc(var(--safe-b) + 16px);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:31;max-height:92vh;overflow:auto}
 .sheet.on{transform:none}
-.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px;background:var(--sub);opacity:.35}
-.sh-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+/* Kop van een sheet: blijft bovenin staan en is naar beneden te vegen om te sluiten */
+.sh-head{position:sticky;top:0;z-index:2;margin:0 -16px 12px;padding:10px 16px 6px;background:var(--bg);touch-action:none}
+.grab{width:38px;height:5px;border-radius:3px;margin:0 auto 8px;background:var(--sub);opacity:.35}
+.sh-top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.sh-top button{min-height:44px}
 .sh-top button{color:var(--accent);font-size:17px}
 .sh-top .save{font-weight:600}
 .field{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:12px}
@@ -91,33 +105,38 @@ input{font:inherit;color:var(--text)}
 .field input[type=text],.field input[type=date]{width:100%;border:0;outline:0;background:transparent;font-size:17px;padding:0;-webkit-appearance:none;appearance:none;min-height:24px}
 .stepper{display:flex;align-items:center;gap:16px}
 .stepper button{width:44px;height:44px;border-radius:50%;background:var(--chip);font-size:24px;line-height:1}
+.stepper .small{width:auto;height:auto;min-height:36px;border-radius:9px;font-size:14px;line-height:1.2}
 .stepper output{font-size:24px;font-weight:600;min-width:36px;text-align:center}
 .opts{display:flex;gap:6px;flex-wrap:wrap}
 .opt{flex:1;min-width:44px;padding:10px 0;border-radius:10px;background:var(--chip);font-size:15px;text-align:center}
-.opt.on{background:var(--accent);color:#fff;font-weight:600}
+.opt.on{background:var(--accent);color:var(--on-accent);font-weight:600}
+.opts#ePers{gap:5px}
+#ePers .opt{min-width:0}
 .daterow{display:flex;align-items:center;gap:10px}
 .daterow input{flex:1}
 .ago{font-size:14px;color:var(--sub);white-space:nowrap}
-.small{font-size:13px;padding:6px 10px;border-radius:8px;background:var(--chip)}
+.small{font-size:14px;min-height:36px;padding:0 12px;border-radius:9px;background:var(--chip)}
+.small.on{background:var(--accent);color:var(--on-accent);font-weight:600}
+.daterow2{display:flex;gap:6px;margin-top:10px}
 .del{width:100%;padding:14px;border-radius:14px;background:var(--card);color:var(--danger);font-weight:500;margin-top:4px}
 /* Lades: mini-vriezer en lade-kiezer */
-.mini{display:inline-flex;flex-direction:column;gap:1.5px;width:11px;vertical-align:0;margin-right:5px}
-.mini i{display:block;height:2px;border-radius:1px;background:var(--sub);opacity:.3}
+.mini{display:inline-flex;flex-direction:column;gap:1px;width:11px;padding:1px;border:1px solid color-mix(in srgb,var(--sub) 45%,transparent);border-radius:2.5px;vertical-align:middle;margin:-3px 6px -2px 0}
+.mini i{display:block;height:1px;border-radius:1px;background:var(--sub);opacity:.35}
 .mini i.on{background:var(--accent);opacity:1}
 .sec>span:first-child{display:inline-flex;align-items:center}
-.sec .mini{width:12px;margin-right:6px;vertical-align:0}
+.sec .mini{width:12px;margin-right:6px}
 .freezer{display:flex;flex-direction:column;gap:5px;background:var(--chip);border-radius:12px;padding:6px}
 .freezer .dr{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;border-radius:8px;background:var(--card);font-size:15px;text-align:left}
 .freezer .dr small{color:var(--sub);font-size:13px}
-.freezer .dr.on{background:var(--accent);color:#fff;font-weight:600}
-.freezer .dr.on small{color:#fff;opacity:.85}
+.freezer .dr.on{background:var(--accent);color:var(--on-accent);font-weight:600}
+.freezer .dr.on small{color:var(--on-accent);opacity:.85}
 .freezer .dr.none{background:transparent;justify-content:center;color:var(--sub)}
-.freezer .dr.none.on{background:var(--accent);color:#fff}
+.freezer .dr.none.on{background:var(--accent);color:var(--on-accent)}
 /* Suggesties */
 .sugg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 2px 0;align-items:center}
 .sugg:empty{display:none}
 .sugg em{font-style:normal;font-size:13px;color:var(--sub)}
-.sg{font-size:14px;padding:7px 12px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);border:.5px solid var(--line)}
+.sg{font-size:14px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);border:.5px solid var(--line)}
 /* Meldingen */
 .bar{font-size:14px;border-radius:12px;padding:10px 12px;margin:0 0 10px;display:flex;gap:10px;align-items:center}
 .bar span{flex:1}
@@ -125,7 +144,7 @@ input{font:inherit;color:var(--text)}
 .bar.err{background:var(--danger-bg);color:var(--danger)}
 .bar.info{background:var(--accent-bg);color:var(--accent)}
 .bar .who{display:flex;gap:6px}
-.bar .who button{text-decoration:none;background:var(--accent);color:#fff;border-radius:8px;padding:6px 14px}
+.bar .who button{text-decoration:none;background:var(--accent);color:var(--on-accent);border-radius:9px;min-height:36px;padding:0 16px}
 /* Geschiedenis */
 .log-day{font-size:13px;font-weight:600;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;margin:16px 4px 6px}
 .log-row{display:flex;gap:10px;padding:10px 14px;font-size:15px;align-items:baseline}
@@ -134,7 +153,7 @@ input{font:inherit;color:var(--text)}
 .log-row time{font-size:13px;color:var(--sub)}
 .log-row .in{color:var(--ok)}.log-row .out{color:var(--danger)}
 .top5{display:flex;flex-wrap:wrap;gap:6px}
-.top5 span{font-size:14px;padding:5px 11px;border-radius:999px;background:var(--chip)}
+.top5 button{font-size:14px;min-height:36px;padding:0 12px;border-radius:999px;background:var(--chip)}
 .muted{font-size:14px;color:var(--sub);text-align:center;padding:20px}
 </style>
 </head>
@@ -161,7 +180,7 @@ input{font:inherit;color:var(--text)}
 
 <div class="quick">
   <textarea id="q" rows="1" placeholder="3x bolognese lade 2" enterkeyhint="done" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
-  <button class="addbtn" id="add" aria-label="Toevoegen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="addbtn idle" id="add" aria-label="Toevoegen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 <div class="sugg" id="sugg"></div>
 <div class="preview" id="preview"></div>
@@ -181,25 +200,26 @@ input{font:inherit;color:var(--text)}
 
 <div class="ov" id="ov"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Item wijzigen">
-  <div class="grab"></div>
-  <div class="sh-top"><button id="cancel">Annuleer</button><button class="save" id="save">Bewaar</button></div>
+  <div class="sh-head"><div class="grab"></div>
+  <div class="sh-top"><button id="cancel">Annuleer</button><button class="save" id="save">Bewaar</button></div></div>
   <div class="field"><label for="eName">Naam</label><input type="text" id="eName" autocomplete="off"></div>
   <div class="field"><label>Aantal</label>
-    <div class="stepper"><button id="eMin" aria-label="Minder">−</button><output id="eCount">1</output><button id="ePlus" aria-label="Meer">+</button></div></div>
+    <div class="stepper"><button id="eMin" aria-label="Minder">−</button><output id="eCount">1</output><button id="ePlus" aria-label="Meer">+</button><button class="small" id="eUnk" style="margin-left:auto">Weet ik niet</button></div></div>
   <div class="field"><label>Soort</label>
     <div class="opts" id="eCat"><button class="opt" data-v="mp">Meal prep</button><button class="opt" data-v="ing">Ingrediënt</button></div></div>
-  <div class="field"><label>Portie</label>
-    <div class="opts" id="ePers"><button class="opt" data-v="0">–</button><button class="opt" data-v="1">1 pers</button><button class="opt" data-v="2">2 pers</button><button class="opt" data-v="3">3</button><button class="opt" data-v="4">4</button></div></div>
+  <div class="field"><label>Portie, voor hoeveel personen</label>
+    <div class="opts" id="ePers"></div></div>
   <div class="field"><label>Lade</label><div class="freezer" id="eLade"></div></div>
   <div class="field"><label for="eDate">Ingevroren op</label>
-    <div class="daterow"><input type="date" id="eDate"><span class="ago" id="eAgo"></span><button class="small" id="eToday">Vandaag</button></div></div>
+    <div class="daterow"><input type="date" id="eDate"><span class="ago" id="eAgo"></span></div>
+    <div class="daterow2"><button class="small" id="eToday">Vandaag</button><button class="small" id="eNoDate">Onbekend</button></div></div>
   <button class="del" id="eDel">Verwijder uit vriezer</button>
 </div>
 
 <div class="sheet" id="logSheet" role="dialog" aria-modal="true" aria-label="Geschiedenis">
-  <div class="grab"></div>
-  <div class="sh-top"><b style="font-size:17px">Geschiedenis</b><button class="save" id="logClose">Klaar</button></div>
-  <div class="field" id="topField" hidden><label>Meest gegeten, laatste 90 dagen</label><div class="top5" id="top5"></div></div>
+  <div class="sh-head"><div class="grab"></div>
+  <div class="sh-top"><b style="font-size:17px">Geschiedenis</b><button class="save" id="logClose">Klaar</button></div></div>
+  <div class="field" id="topField" hidden><label>Meest gegeten, laatste 90 dagen. Tik om opnieuw in te voeren.</label><div class="top5" id="top5"></div></div>
   <div id="logList"></div>
   <p class="hint" id="whoNote"></p>
 </div>
@@ -289,22 +309,47 @@ function parseLine(s){
   if (!cat) { const low = " " + t.toLowerCase() + " "; cat = MP_WORDS.some(w => low.includes(w)) ? "mp" : "ing" }
   return { naam: known ? known.naam : cap(t), aantal: n === null ? null : Math.min(n, 99), categorie: cat, lade, personen, datum };
 }
-function parseAll(text){ return text.split(/[\n,;]+/).map(parseLine).filter(Boolean) }
+/* Regels splitsen op enter, puntkomma of komma, maar niet op een komma tussen twee cijfers (gehakt 0,5 kg). */
+function segments(text){
+  const prot = text.replace(/(\d),(?=\d)/g, "$1\u0001"), out = [];
+  let start = 0;
+  prot.replace(/[\n,;]/g, (m, i) => { out.push({start, end:i}); start = i + 1; return m });
+  out.push({start, end:text.length});
+  return out.map(x => ({...x, text: text.slice(x.start, x.end)}));
+}
+function parseAll(text){ return segments(text).map(sg => parseLine(sg.text)).filter(Boolean) }
 
+/* De preview toont per regel hoe de app hem leest. Tik op een pil om de soort te wisselen. */
 function renderPreview(){
   const p = $("preview"); p.textContent = "";
-  parseAll($("q").value).forEach(it => {
-    const s = document.createElement("span"); s.className = "pv";
-    s.textContent = (it.aantal === null ? "?" : it.aantal) + "× " + it.naam + " · " + (it.categorie==="mp"?"meal prep":"ingrediënt") + (it.lade ? " · lade "+it.lade+" ("+LADE_POS[it.lade]+")" : "") + (it.personen ? " · "+it.personen+" pers" : "") + (it.datum ? " · " + it.datum.split("-").reverse().join("-") : it.datum === null ? " · geen datum" : "");
-    p.append(s);
+  let any = false;
+  segments($("q").value).forEach(sg => {
+    const it = parseLine(sg.text); if (!it) return;
+    any = true;
+    const b = document.createElement("button"); b.className = "pv"; b.type = "button";
+    b.setAttribute("aria-label", it.naam + ", tik om de soort te wisselen");
+    const u = document.createElement("u"); u.textContent = it.categorie === "mp" ? "meal prep" : "ingrediënt";
+    b.append((it.aantal === null ? "?" : it.aantal) + "× " + it.naam + " · ", u,
+      (it.lade ? " · lade "+it.lade+" ("+LADE_POS[it.lade]+")" : "") + (it.personen ? " · "+it.personen+" pers" : "") + (it.datum ? " · " + it.datum.split("-").reverse().join("-") : it.datum === null ? " · geen datum" : ""));
+    b.onmousedown = e => e.preventDefault(); // toetsenbord blijft open
+    b.onclick = () => setCat(sg, it.categorie === "mp" ? "ing" : "mp");
+    p.append(b);
   });
+  $("add").classList.toggle("idle", !any);
   renderSugg();
+}
+/* Zet "mp" of "ing" in de regel zelf, zodat wat je ziet en wat er staat hetzelfde blijft. */
+function setCat(sg, cat){
+  const line = (" " + sg.text + " ").replace(/\s(meal ?prep|mp|ingredi[eë]nt(en)?|ing)(?=\s)/gi, " ").slice(1).replace(/\s+$/, "") + " " + cat;
+  const v = $("q").value;
+  $("q").value = v.slice(0, sg.start) + line + v.slice(sg.end);
+  autoGrow(); renderPreview();
 }
 
 /* Suggesties voor de regel waar je nu aan typt, op basis van namen die al bekend zijn. */
 function currentSegment(){
-  const v = $("q").value, i = Math.max(v.lastIndexOf("\n"), v.lastIndexOf(","), v.lastIndexOf(";"));
-  return { start: i + 1, text: v.slice(i + 1) };
+  const sg = segments($("q").value).pop();
+  return { start: sg.start, text: sg.text };
 }
 function renderSugg(){
   const box = $("sugg"); box.textContent = "";
@@ -336,7 +381,7 @@ function addFromInput(){
   parsed.forEach(p => {
     rememberName(p.naam, p.categorie);
     const datum = p.datum === undefined ? today() : p.datum;
-    const match = datum && items.find(x => x.naam.toLowerCase() === p.naam.toLowerCase() && (x.lade||null) === (p.lade||null) && (x.personen||null) === (p.personen||null)
+    const match = datum && items.find(x => !unknown(x) && x.naam.toLowerCase() === p.naam.toLowerCase() && (x.lade||null) === (p.lade||null) && (x.personen||null) === (p.personen||null)
       && (p.datum ? x.datum === p.datum : x.datum && days(x.datum) <= 7));
     if (match && p.aantal !== null) { commit({op:"adjust", id:match.id, delta:p.aantal}); undo.push({op:"adjust", id:match.id, delta:-p.aantal, undo:true}) }
     else { const it = {id:uid(), ...p, datum}; commit({op:"add", item:it}); undo.push({op:"delete", id:it.id, undo:true}) }
@@ -419,19 +464,23 @@ async function flush(wantLog){
 
 /* ---------- Weergave ---------- */
 function renderFilters(){
-  const f = $("filters"); f.textContent = "";
+  const f = $("filters"); f.textContent = ""; f.classList.toggle("lades", view === "lade");
   const opts = view === "soort"
     ? [["all","Alles"],["mp","Meal prep"],["ing","Ingrediënten"]]
-    : [["all","Alle lades"], ...LADES.map(l => [String(l), l === 1 ? "1 boven" : l === 6 ? "6 onder" : "Lade "+l])];
+    : [["all","Alle"], ...LADES.map(l => [String(l), String(l)])];
   if (!opts.some(o => o[0] === filter)) filter = "all";
   opts.forEach(([v,l]) => {
-    const b = document.createElement("button"); b.className = "chip" + (filter===v?" on":""); b.textContent = l;
+    /* Lege lades iets lichter, zodat je ziet waar nog plek is. */
+    const leeg = view === "lade" && v !== "all" && !items.some(x => String(x.lade) === v);
+    const b = document.createElement("button"); b.className = "chip" + (filter===v?" on":"") + (leeg?" dim":""); b.textContent = l;
+    if (view === "lade" && v !== "all") b.setAttribute("aria-label", "Lade " + v + ", " + LADE_POS[v] + (leeg ? ", leeg" : ""));
     b.onclick = () => { filter = v; render() }; f.append(b);
   });
 }
 
 function render(){
   renderFilters();
+  const pop = popId; popId = null;
   document.querySelectorAll("#view button").forEach(b => b.classList.toggle("on", b.dataset.v === view));
   const total = items.reduce((a,b) => a + cnt(b), 0);
   $("count").textContent = total ? total + " stuks" : "";
@@ -460,14 +509,14 @@ function render(){
     const t2 = document.createElement("span"); t2.textContent = arr.reduce((a,b)=>a+cnt(b),0);
     h.append(t1, t2); L.append(h);
     const g = document.createElement("div"); g.className = "group";
-    arr.forEach(it => g.append(rowEl(it)));
+    arr.forEach(it => g.append(rowEl(it, pop)));
     L.append(g);
   });
 }
 
-function rowEl(it){
+function rowEl(it, pop){
   const wrap = document.createElement("div"); wrap.className = "item";
-  wrap.innerHTML = '<div class="under"><span class="l">+1</span><span class="r">−1</span></div>';
+  wrap.innerHTML = '<div class="under"><span class="l">+1</span><span class="r">' + (unknown(it) || it.aantal <= 1 ? "Op!" : "−1") + '</span></div>';
   const row = document.createElement("div"); row.className = "row";
   const nm = document.createElement("div"); nm.className = "nm";
   const b = document.createElement("b"); b.textContent = it.naam;
@@ -481,7 +530,7 @@ function rowEl(it){
   const age = document.createElement("span"); age.className = "age" + (d > 180 ? " vold" : d > 90 ? " old" : ""); age.textContent = it.datum ? ageText(d) : "datum onbekend";
   meta.append(age);
   nm.append(b, meta);
-  const badge = document.createElement("div"); badge.className = "badge"; badge.textContent = unknown(it) ? "?" : it.aantal;
+  const badge = document.createElement("div"); badge.className = "badge" + (it.id === pop ? " pop" : ""); badge.textContent = unknown(it) ? "?" : it.aantal;
   row.append(nm, badge); wrap.append(row);
   swipe(wrap, row, it);
   return wrap;
@@ -504,6 +553,7 @@ function swipe(wrap, row, it){
     const w = row.offsetWidth, lim = w*0.6;
     const eased = Math.sign(dx) * Math.min(Math.abs(dx), lim);
     row.style.transform = "translateX(" + eased + "px)";
+    wrap.classList.toggle("go", Math.abs(dx) > w*0.28);
   });
   const end = e => {
     if (!dragging && !decided) return;
@@ -513,16 +563,23 @@ function swipe(wrap, row, it){
     if (!wasDrag) return;
     const w = row.offsetWidth;
     row.classList.add("anim");
-    if (dx < -w*0.28) {
+    wrap.classList.remove("go");
+    /* Alleen wegschuiven als het item echt opgaat; anders terugveren en het aantal laten oppoppen. */
+    if (dx < -w*0.28 && (unknown(it) || it.aantal <= 1)) {
       row.style.transform = "translateX(-100%)";
       setTimeout(() => minusOne(it), 180);
+    } else if (dx < -w*0.28) {
+      row.style.transform = "translateX(0)";
+      setTimeout(() => { popId = it.id; minusOne(it) }, 200);
     } else if (dx > w*0.28 && unknown(it)) {
       row.style.transform = "translateX(0)";
       toast("Aantal onbekend. Tik om het in te vullen.");
     } else if (dx > w*0.28) {
       row.style.transform = "translateX(0)";
-      commit({op:"adjust", id:it.id, delta:1});
-      toast(it.naam + " +1", () => commit({op:"adjust", id:it.id, delta:-1, undo:true}));
+      setTimeout(() => {
+        popId = it.id; commit({op:"adjust", id:it.id, delta:1});
+        toast(it.naam + " +1", () => commit({op:"adjust", id:it.id, delta:-1, undo:true}));
+      }, 200);
     } else row.style.transform = "translateX(0)";
   };
   row.addEventListener("pointerup", end);
@@ -541,7 +598,7 @@ function minusOne(it){
 }
 
 /* ---------- Toast ---------- */
-let toastTimer, undoFn;
+let toastTimer, undoFn, popId = null;
 function toast(msg, undo){
   $("toastMsg").textContent = msg; undoFn = undo;
   $("toastUndo").hidden = !undo;
@@ -571,19 +628,27 @@ function fillEdit(){
     const l = +m.dataset.l, n = items.filter(x => x.lade === l && x.id !== draft.id).reduce((a,b)=>a+cnt(b),0);
     m.textContent = LADE_POS[l] + (n ? " · " + n + " erin" : " · leeg");
   });
-  document.querySelectorAll("#ePers .opt").forEach(b => b.classList.toggle("on", +b.dataset.v === (draft.personen||0)));
+  $("eUnk").classList.toggle("on", unknown(draft));
+  /* Portie 1 t/m 6; een 7 of 8 uit de snelle invoer krijgt er een eigen knop bij. */
+  const pers = [0,1,2,3,4,5,6]; if (draft.personen > 6) pers.push(draft.personen);
+  $("ePers").textContent = "";
+  pers.forEach(v => { const b = document.createElement("button"); b.className = "opt" + (v === (draft.personen||0) ? " on" : ""); b.dataset.v = v; b.textContent = v || "–"; $("ePers").append(b) });
   $("eDate").value = draft.datum || "";
+  $("eToday").classList.toggle("on", draft.datum === today());
+  $("eNoDate").classList.toggle("on", !draft.datum);
   const d = days(draft.datum); $("eAgo").textContent = !draft.datum ? "onbekend" : d === 0 ? "vandaag" : d + (d===1?" dag":" dagen");
 }
 function closeEdit(){ editing = null; $("ov").classList.remove("on"); $("sheet").classList.remove("on"); render() }
 $("eMin").onclick = () => { if (!unknown(draft) && draft.aantal > 1) { draft.aantal--; fillEdit() } };
 $("ePlus").onclick = () => { draft.aantal = unknown(draft) ? 1 : draft.aantal + 1; fillEdit() };
+$("eUnk").onclick = () => { draft.aantal = null; fillEdit() };
 $("eCat").onclick = e => { const v = e.target.dataset.v; if (v) { draft.categorie = v; fillEdit() } };
 $("eLade").onclick = e => { const b = e.target.closest(".dr"); if (b) { draft.lade = +b.dataset.v || null; fillEdit() } };
 $("ePers").onclick = e => { const v = e.target.dataset.v; if (v !== undefined) { draft.personen = +v || null; fillEdit() } };
-$("eDate").onchange = () => { if ($("eDate").value) { draft.datum = $("eDate").value; fillEdit() } };
+$("eDate").onchange = () => { draft.datum = $("eDate").value || null; fillEdit() };
 $("eToday").onclick = () => { draft.datum = today(); fillEdit() };
-$("cancel").onclick = closeEdit; $("ov").onclick = closeEdit;
+$("eNoDate").onclick = () => { draft.datum = null; fillEdit() };
+$("cancel").onclick = closeEdit;
 $("save").onclick = () => {
   draft.naam = cap($("eName").value.trim()) || editing.naam;
   const before = {...editing}, id = editing.id;
@@ -595,6 +660,8 @@ $("save").onclick = () => {
   });
   /* Was het aantal onbekend en vul je het nu in, dan gaat het als vaste waarde mee. */
   if (unknown(before) && !unknown(draft)) { upd.aantal = draft.aantal; back.aantal = null }
+  /* Andersom: een bekend aantal op "weet ik niet" zetten. */
+  if (!unknown(before) && unknown(draft)) { upd.aantal = null; back.aantal = before.aantal }
   const delta = unknown(before) || unknown(draft) ? 0 : draft.aantal - before.aantal;
   const did = [];
   if (Object.keys(upd).length) { commit({op:"update", id, item:upd}); did.push(() => commit({op:"update", id, item:back, undo:true})) }
@@ -662,7 +729,11 @@ function renderLog(){
   list.forEach(e => { if (e.actie === "eruit" && e.t > cut) eaten[e.naam] = (eaten[e.naam]||0) + (+e.aantal||1) });
   const top = Object.entries(eaten).sort((a,b) => b[1]-a[1]).slice(0, 5);
   $("topField").hidden = !top.length; $("top5").textContent = "";
-  top.forEach(([n,c]) => { const s = document.createElement("span"); s.textContent = n + " ×" + c; $("top5").append(s) });
+  top.forEach(([n,c]) => {
+    const b = document.createElement("button"); b.textContent = n + " ×" + c;
+    b.onclick = () => { closeLog(); window.scrollTo(0, 0); const q = $("q"); q.value = (q.value.trim() ? q.value.replace(/\s*$/, "\n") : "") + n + " "; autoGrow(); renderPreview(); q.focus() };
+    $("top5").append(b);
+  });
   $("whoNote").textContent = DEMO ? "In demomodus staat de geschiedenis alleen op dit toestel." : wie ? "Deze telefoon is van " + wie + ". " : "";
   if (!DEMO && wie) { const b = document.createElement("button"); b.textContent = "Wijzig"; b.style.cssText = "text-decoration:underline;font-size:13px;color:var(--sub)"; b.onclick = () => { wie = ""; store.set("vz_wie", ""); renderWho(); closeLog() }; $("whoNote").append(b) }
   if (!logLoaded) { L.innerHTML = '<p class="muted">Laden…</p>'; return }
@@ -695,6 +766,27 @@ async function openLog(){
 function closeLog(){ $("logSheet").classList.remove("on"); if (!editing) $("ov").classList.remove("on") }
 $("logBtn").onclick = openLog; $("logClose").onclick = closeLog;
 $("ov").onclick = () => { if ($("logSheet").classList.contains("on")) closeLog(); else closeEdit() };
+
+/* Sheets sluiten door de kop (met het grijze balkje) naar beneden te vegen. */
+function sheetDrag(sheet, close){
+  const head = sheet.querySelector(".sh-head");
+  let y0 = null, dy = 0, pid = null;
+  head.addEventListener("pointerdown", e => {
+    if (e.target.closest("button")) return;
+    y0 = e.clientY; dy = 0; pid = e.pointerId; head.setPointerCapture(pid); sheet.style.transition = "none";
+  });
+  head.addEventListener("pointermove", e => {
+    if (y0 === null || e.pointerId !== pid) return;
+    dy = Math.max(0, e.clientY - y0); sheet.style.transform = "translateY(" + dy + "px)";
+  });
+  const end = () => {
+    if (y0 === null) return;
+    y0 = null; sheet.style.transition = ""; sheet.style.transform = "";
+    if (dy > 80) close();
+  };
+  head.addEventListener("pointerup", end); head.addEventListener("pointercancel", end);
+}
+sheetDrag($("sheet"), closeEdit); sheetDrag($("logSheet"), closeLog);
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
